@@ -50,19 +50,19 @@
 
 | Dual QR Pairing (Wi-Fi Direct) | Send Files (Drag & Drop) |
 | :---: | :---: |
-| <img src="docs/screenshots/connect-qr.jpg" alt="Connect Android Phone QR Modal" width="100%" /> | <img src="docs/screenshots/send-files.jpg" alt="Send Files Page" width="100%" /> |
+| <img src="docs/screenshots/connect-qr.png" alt="Connect Android Phone QR Modal" width="100%" /> | <img src="docs/screenshots/send-files.jpg" alt="Send Files Page" width="100%" /> |
 
 | Receive Files | Transfer History |
 | :---: | :---: |
-| <img src="docs/screenshots/receive-files.jpg" alt="Receive Files Page" width="100%" /> | <img src="docs/screenshots/transfers.jpg" alt="Transfers Page" width="100%" /> |
+| <img src="docs/screenshots/receive-files.png" alt="Receive Files Page" width="100%" /> | <img src="docs/screenshots/transfers.png" alt="Transfers Page" width="100%" /> |
 
 | Connected Devices | Settings |
 | :---: | :---: |
-| <img src="docs/screenshots/devices.png" alt="Connected Devices Page" width="100%" /> | <img src="docs/screenshots/settings.jpg" alt="Settings Page" width="100%" /> |
+| <img src="docs/screenshots/devices.png" alt="Connected Devices Page" width="100%" /> | <img src="docs/screenshots/settings.png" alt="Settings Page" width="100%" /> |
 
 | About RustDrop | Android Mobile Client |
 | :---: | :---: |
-| <img src="docs/screenshots/about.jpg" alt="About RustDrop Page" width="100%" /> | <img src="docs/screenshots/android-client.jpg" alt="Android Browser Client" width="260" /> |
+| <img src="docs/screenshots/about.png" alt="About RustDrop Page" width="100%" /> | <img src="docs/screenshots/android-client.png" alt="Android Browser Client" width="260" /> |
 
 ---
 
