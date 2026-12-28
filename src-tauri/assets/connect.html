@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RustDrop — Connected Phone</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f6fb;
+        --surface: #ffffff;
+        --surface-subtle: #f8f9fd;
+        --border: #e4e7f2;
+        --border-strong: #cfd5e6;
+        --text: #111827;
+        --text-secondary: #434c63;
+        --muted: #667085;
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --primary-soft: rgba(99, 102, 241, 0.11);
+        --btn-bg: #f3f4fa;
+        --ok-bg: rgba(16, 185, 129, 0.13);
+        --ok-text: #059669;
+        --ok-dot: #10b981;
+        --err-bg: #fef2f2;
+        --err-text: #b91c1c;
+        --err-dot: #dc2626;
+        --warn-bg: #fffbeb;
+        --warn-text: #b45309;
+        --warn-dot: #d97706;
+        --grad-brand: linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%);
+        --grad-hero: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(236, 72, 153, 0.09) 100%);
+        --grad-send: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+        --grad-dl: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        --grad-progress: linear-gradient(90deg, #4f46e5 0%, #8b5cf6 55%, #06b6d4 100%);
+        --shadow: 0 4px 16px rgba(79, 70, 229, 0.07);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0f17;
+          --surface: #141926;
+          --surface-subtle: #192030;
+          --border: #263047;
+          --border-strong: #34415e;
+          --text: #eef2ff;
+          --text-secondary: #c7d2fe;
+          --muted: #94a3b8;
+          --primary: #818cf8;
+          --primary-hover: #a5b4fc;
+          --primary-soft: rgba(129, 140, 248, 0.18);
+          --btn-bg: #212a3e;
+          --ok-bg: rgba(52, 211, 153, 0.16);
+          --ok-text: #34d399;
+          --ok-dot: #10b981;
+          --err-bg: rgba(239, 68, 68, 0.15);
+          --err-text: #fca5a5;
+          --err-dot: #ef4444;
+          --warn-bg: rgba(245, 158, 11, 0.16);
+          --warn-text: #fcd34d;
+          --warn-dot: #f59e0b;
+          --grad-hero: linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(139, 92, 246, 0.16) 50%, rgba(236, 72, 153, 0.16) 100%);
+          --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 18px 14px 40px;
+        background:
+          radial-gradient(600px 320px at 0% 0%, rgba(99, 102, 241, 0.14), transparent 65%),
+          radial-gradient(500px 300px at 100% 10%, rgba(236, 72, 153, 0.12), transparent 65%),
+          radial-gradient(500px 300px at 50% 100%, rgba(16, 185, 129, 0.1), transparent 65%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.5;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .stack {
+        width: 100%;
+        max-width: 480px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px 16px;
+        box-shadow: var(--shadow);
+      }
+
+      .card-hero {
+        background: var(--grad-hero), var(--surface);
+        border-color: rgba(99, 102, 241, 0.22);
+        padding: 20px 18px;
+      }
+
+      .card-dl {
+        border-top: 3px solid #6366f1;
+      }
+
+      .card-upload {
+        border-top: 3px solid #10b981;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: var(--grad-brand);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      }
+
+      .brand-name {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-sub {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      .pill-loading {
+        background: var(--warn-bg);
+        color: var(--warn-text);
+      }
+
+      .pill-loading .dot {
+        background: var(--warn-dot);
+      }
+
+      .pill-ok {
+        background: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .pill-ok .dot {
+        background: var(--ok-dot);
+      }
+
+      .pill-err {
+        background: var(--err-bg);
+        color: var(--err-text);
+      }
+
+      .pill-err .dot {
+        background: var(--err-dot);
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 15.5px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .meta {
+        margin-top: 14px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .meta-chip {
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .meta-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+
+      .meta-value {
+        margin-top: 2px;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .files-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .sync-note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 15px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: var(--btn-bg);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: filter 140ms ease, transform 80ms ease;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--grad-dl);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+      }
+
+      .btn-send {
+        background: var(--grad-send);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28);
+      }
+
+      .btn-primary:hover:not(:disabled),
+      .btn-send:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+
+      .btn-small {
+        height: 36px;
+        padding: 0 13px;
+        font-size: 13px;
+      }
+
+      .file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .file-item {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface-subtle);
+      }
+
+      .file-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .file-info {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .file-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      .file-size {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .progress-wrap {
+        margin-top: 10px;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--grad-progress);
+        border-radius: 999px;
+        transition: width 120ms linear;
+      }
+
+      .progress-meta {
+        margin-top: 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .file-status-ok {
+        color: var(--ok-text);
+        font-weight: 600;
+      }
+
+      .file-status-err {
+        color: var(--err-text);
+        font-weight: 600;
+      }
+
+      .empty {
+        padding: 18px 10px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+        border: 1px dashed var(--border-strong);
+        border-radius: 11px;
+        background: var(--surface-subtle);
+      }
+
+      .upload-actions {
+        margin-top: 12px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .reconnect-bar {
+        margin-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .reconnect-bar .btn {
+        flex: 1;
+        min-width: 130px;
+      }
+
+      .pair-box {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+
+      .pair-input-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .pair-input {
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 11px;
+        border: 1px solid var(--border-strong);
+        border-radius: 9px;
+        background: var(--surface-subtle);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+      }
+
+      .pair-input:focus {
+        outline: 2px solid var(--primary);
+        outline-offset: -1px;
+      }
+
+      .note {
+        margin-top: 6px;
+        text-align: center;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 380px) {
+        .meta {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stack">
+      <main class="card card-hero" aria-live="polite">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none">
+                <path
+                  d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-name">RustDrop</div>
+              <div class="brand-sub">Wi-Fi Direct</div>
+            </div>
+          </div>
+
+          <span id="status-pill" class="status-pill pill-loading">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="status-pill-text">Connecting</span>
+          </span>
+        </div>
+
+        <h1 id="headline">Pairing with PC…</h1>
+        <p id="message">Keep this page open while staying connected to RustDrop.</p>
+
+        <div id="device-meta" class="meta" hidden>
+          <div class="meta-chip">
+            <div class="meta-label">Device</div>
+            <div id="meta-device" class="meta-value">—</div>
+          </div>
+          <div class="meta-chip">
+            <div class="meta-label">Link</div>
+            <div id="meta-heartbeat" class="meta-value">Active</div>
+          </div>
+          <div class="meta-chip">
+            <div class="meta-label">Sync</div>
+            <div id="meta-sync" class="meta-value">Connecting…</div>
+          </div>
+        </div>
+
+        <div id="reconnect-bar" class="reconnect-bar" hidden>
+          <button id="reconnect-now-btn" type="button" class="btn btn-primary btn-small">
+            Reconnect Now
+          </button>
+          <button id="toggle-repair-btn" type="button" class="btn btn-small">
+            Paste QR Link
+          </button>
+        </div>
+
+        <div id="repair-box" class="pair-box" hidden>
+          <div style="font-size: 12.5px; color: var(--muted); line-height: 1.45;">
+            Scan the Step 2 QR code using your <strong>Android Camera</strong> or <strong>Google Lens</strong> (Chrome blocks camera scanning on local HTTP), or paste the Pairing URL copied from RustDrop below.
+          </div>
+          <div class="pair-input-row">
+            <input
+              id="repair-input"
+              type="text"
+              class="pair-input"
+              placeholder="Paste pairing URL or token…"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button id="repair-submit-btn" type="button" class="btn btn-primary btn-small">
+              Pair
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <section id="files-section" class="card card-dl" hidden aria-label="Download files from PC">
+        <div class="files-header">
+          <div>
+            <h2>Download Files from PC</h2>
+            <div id="sync-note" class="sync-note">Updates automatically when files are shared</div>
+          </div>
+        </div>
+
+        <div id="files-container">
+          <p class="empty">No files shared yet. Select files in RustDrop on your Windows PC.</p>
+        </div>
+      </section>
+
+      <section id="upload-section" class="card card-upload" hidden aria-label="Send files to PC">
+        <div class="files-header">
+          <div>
+            <h2>Send Files to PC</h2>
+            <div id="upload-status-note" class="sync-note">Select photos, videos, PDFs, or any file</div>
+          </div>
+          <label class="btn btn-small" for="upload-input">Choose Files</label>
+          <input id="upload-input" type="file" multiple hidden />
+        </div>
+
+        <div id="upload-queue-container">
+          <p class="empty">No files selected yet. Tap Choose Files to add items to send.</p>
+        </div>
+
+        <div class="upload-actions">
+          <button id="upload-clear-btn" type="button" class="btn btn-small" disabled>Clear</button>
+          <button id="upload-start-btn" type="button" class="btn btn-send btn-small" disabled>Send to PC</button>
+        </div>
+      </section>
+
+      <p class="note">Direct Wi-Fi transfer only. No internet, router, cloud, or account used.</p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var DEVICE_ID_KEY = "rustdrop_device_id";
+        var DOM_THROTTLE_MS = 100;
+        var PROGRESS_REPORT_MS = 400;
+
+        var heartbeatTimer = null;
+        var fallbackPollTimer = null;
+        var sseAbortController = null;
+        var sseReconnectTimer = null;
+        var sseBackoffMs = 2000;
+        var sessionToken = null;
+        var heartbeatMs = 5000;
+        var activeDownloads = {};
+
+        var pillEl = document.getElementById("status-pill");
+        var pillTextEl = document.getElementById("status-pill-text");
+        var headlineEl = document.getElementById("headline");
+        var messageEl = document.getElementById("message");
+        var metaEl = document.getElementById("device-meta");
+        var metaDeviceEl = document.getElementById("meta-device");
+        var metaHeartbeatEl = document.getElementById("meta-heartbeat");
+        var metaSyncEl = document.getElementById("meta-sync");
+        var reconnectBarEl = document.getElementById("reconnect-bar");
+        var reconnectNowBtn = document.getElementById("reconnect-now-btn");
+        var toggleRepairBtn = document.getElementById("toggle-repair-btn");
+        var repairBoxEl = document.getElementById("repair-box");
+        var repairInputEl = document.getElementById("repair-input");
+        var repairSubmitBtn = document.getElementById("repair-submit-btn");
+        var filesSectionEl = document.getElementById("files-section");
+        var filesContainerEl = document.getElementById("files-container");
+        var uploadSectionEl = document.getElementById("upload-section");
+        var uploadNoteEl = document.getElementById("upload-status-note");
+        var uploadInputEl = document.getElementById("upload-input");
+        var uploadQueueEl = document.getElementById("upload-queue-container");
+        var uploadStartBtn = document.getElementById("upload-start-btn");
+        var uploadClearBtn = document.getElementById("upload-clear-btn");
+        var uploadQueue = [];
+        var activeUploadXhrs = {};
+
+        function setStatus(kind, pillText, headline, message) {
+          pillEl.className = "status-pill pill-" + kind;
+          pillTextEl.textContent = pillText;
+          headlineEl.textContent = headline;
+          messageEl.textContent = message;
+        }
+
+        function stopTimers() {
+          if (heartbeatTimer !== null) {
+            window.clearInterval(heartbeatTimer);
+            heartbeatTimer = null;
+          }
+          if (fallbackPollTimer !== null) {
+            window.clearInterval(fallbackPollTimer);
+            fallbackPollTimer = null;
+          }
+          if (sseReconnectTimer !== null) {
+            window.clearTimeout(sseReconnectTimer);
+            sseReconnectTimer = null;
+          }
+          if (sseAbortController) {
+            try {
+              sseAbortController.abort();
+            } catch (_) {}
+            sseAbortController = null;
+          }
+        }
+
+        function formatBytes(bytes) {
+          if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+          if (bytes < 1024) return bytes + " B";
+          var units = ["KB", "MB", "GB", "TB"];
+          var value = bytes / 1024;
+          var idx = 0;
+          while (value >= 1024 && idx < units.length - 1) {
+            value /= 1024;
+            idx += 1;
+          }
+          return (value >= 100 ? value.toFixed(0) : value.toFixed(1)) + " " + units[idx];
+        }
+
+        function formatSpeed(bytesPerSec) {
+          if (!Number.isFinite(bytesPerSec) || bytesPerSec <= 0) return "";
+          return formatBytes(bytesPerSec) + "/s";
+        }
+
+        function getOrCreateDeviceId() {
+          try {
+            var existing = window.localStorage.getItem(DEVICE_ID_KEY);
+            if (existing && existing.length >= 8 && existing.length <= 64) {
+              return existing;
+            }
+          } catch (_) {}
+
+          var generated = "";
+          if (window.crypto && typeof window.crypto.randomUUID === "function") {
+            generated = window.crypto.randomUUID();
+          } else {
+            generated = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+          }
+
+          try {
+            window.localStorage.setItem(DEVICE_ID_KEY, generated);
+          } catch (_) {}
+
+          return generated;
+        }
+
+        function detectDeviceLabel() {
+          var ua = navigator.userAgent || "";
+          var os = "Device";
+          if (/Android/i.test(ua)) os = "Android";
+          else if (/iPhone/i.test(ua)) os = "iPhone";
+          else if (/iPad/i.test(ua)) os = "iPad";
+          else if (/Windows/i.test(ua)) os = "Windows";
+          else if (/Mac OS X/i.test(ua)) os = "macOS";
+          else if (/Linux/i.test(ua)) os = "Linux";
+
+          var browser = "Browser";
+          if (/EdgA|Edg\//i.test(ua)) browser = "Edge";
+          else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+          else if (/SamsungBrowser/i.test(ua)) browser = "Samsung Internet";
+          else if (/Firefox|FxiOS/i.test(ua)) browser = "Firefox";
+          else if (/Chrome|CriOS/i.test(ua)) browser = "Chrome";
+          else if (/Safari/i.test(ua)) browser = "Safari";
+
+          return os + " " + browser;
+        }
+
+        function readTokenFromFragment() {
+          var hash = window.location.hash || "";
+          if (!hash || hash.charAt(0) !== "#") return null;
+          var params = new URLSearchParams(hash.slice(1));
+          var token = params.get("token");
+          return token ? token.trim() : null;
+        }
+
+        function clearFragmentFromAddressBar() {
+          try {
+            if (window.history && typeof window.history.replaceState === "function") {
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+          } catch (_) {}
+        }
+
+        function handleSessionExpired() {
+          stopTimers();
+          sessionToken = null;
+          Object.keys(activeDownloads).forEach(function (fileId) {
+            try {
+              activeDownloads[fileId].controller.abort();
+            } catch (_) {}
+          });
+          activeDownloads = {};
+          metaHeartbeatEl.textContent = "Session ended";
+          metaSyncEl.textContent = "Disconnected";
+          reconnectBarEl.hidden = false;
+          reconnectNowBtn.hidden = true;
+          repairBoxEl.hidden = false;
+          filesSectionEl.hidden = true;
+          uploadSectionEl.hidden = true;
+          Object.keys(activeUploadXhrs).forEach(function (id) {
+            try {
+              activeUploadXhrs[id].abort();
+            } catch (_) {}
+          });
+          activeUploadXhrs = {};
+          setStatus(
+            "err",
+            "Disconnected",
+            "Session expired",
+            "The desktop server was stopped or restarted. Scan the new QR code on RustDrop to reconnect."
+          );
+        }
+
+        var missedHeartbeats = 0;
+        var sseIsLive = false;
+        var wakeLock = null;
+
+        function hasActiveTransfer() {
+          return (
+            Object.keys(activeDownloads).length > 0 ||
+            Object.keys(activeUploadXhrs).length > 0
+          );
+        }
+
+        function requestWakeLock() {
+          try {
+            if ("wakeLock" in navigator && !wakeLock && !document.hidden) {
+              navigator.wakeLock
+                .request("screen")
+                .then(function (sentinel) {
+                  wakeLock = sentinel;
+                  sentinel.addEventListener("release", function () {
+                    wakeLock = null;
+                  });
+                })
+                .catch(function () {});
+            }
+          } catch (_) {}
+        }
+
+        function markDisconnected(message) {
+          if (hasActiveTransfer()) {
+            // Do not falsely show disconnected while the link is busy transferring a file.
+            return;
+          }
+          missedHeartbeats += 1;
+          sseIsLive = false;
+          reconnectBarEl.hidden = false;
+          reconnectNowBtn.hidden = false;
+          metaSyncEl.textContent = "Offline";
+          if (missedHeartbeats < 3) {
+            metaHeartbeatEl.textContent = "Reconnecting…";
+            setStatus(
+              "loading",
+              "Reconnecting",
+              "Reconnecting to RustDrop…",
+              message || "Checking the Wi-Fi Direct connection…"
+            );
+          } else {
+            metaHeartbeatEl.textContent = "Disconnected";
+            setStatus(
+              "loading",
+              "Waiting",
+              "Waiting for Wi-Fi Direct",
+              "Android may have switched Wi-Fi networks. Switch back and tap Reconnect Now."
+            );
+          }
+        }
+
+        function sendHeartbeat() {
+          if (!sessionToken) return;
+          var hbController = new AbortController();
+          var hbTimeout = window.setTimeout(function () {
+            hbController.abort();
+          }, 8000);
+
+          fetch("/api/heartbeat", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + sessionToken },
+            signal: hbController.signal,
+            cache: "no-store",
+          })
+            .then(function (response) {
+              window.clearTimeout(hbTimeout);
+              if (response.status === 401) {
+                handleSessionExpired();
+                return;
+              }
+              if (response.ok) {
+                var wasOffline = missedHeartbeats > 0;
+                missedHeartbeats = 0;
+                metaHeartbeatEl.textContent = "Active";
+                reconnectBarEl.hidden = true;
+                repairBoxEl.hidden = true;
+                setStatus(
+                  "ok",
+                  "Connected",
+                  "Connected to RustDrop",
+                  "New files added on Windows appear automatically below."
+                );
+                if (wasOffline || !sseIsLive) {
+                  connectSse();
+                  loadFiles();
+                }
+              } else {
+                markDisconnected();
+              }
+            })
+            .catch(function () {
+              window.clearTimeout(hbTimeout);
+              markDisconnected();
+            });
+        }
+
+        function startFallbackPoll() {
+          if (fallbackPollTimer !== null || !sessionToken) return;
+          fallbackPollTimer = window.setInterval(function () {
+            if (sessionToken) loadFiles();
+          }, 8000);
+        }
+
+        function stopFallbackPoll() {
+          if (fallbackPollTimer !== null) {
+            window.clearInterval(fallbackPollTimer);
+            fallbackPollTimer = null;
+          }
+        }
+
+        function connectSse() {
+          if (!sessionToken) return;
+          if (sseAbortController) {
+            try {
+              sseAbortController.abort();
+            } catch (_) {}
+          }
+
+          var controller = new AbortController();
+          sseAbortController = controller;
+          sseIsLive = false;
+          metaSyncEl.textContent = missedHeartbeats > 0 ? "Offline" : "Connecting…";
+
+          var connectTimer = window.setTimeout(function () {
+            if (!sseIsLive) {
+              try {
+                controller.abort();
+              } catch (_) {}
+              if (sessionToken) {
+                metaSyncEl.textContent = "Offline";
+                startFallbackPoll();
+              }
+            }
+          }, 4000);
+
+          fetch("/api/events", {
+            method: "GET",
+            headers: {
+              Authorization: "Bearer " + sessionToken,
+              Accept: "text/event-stream",
+            },
+            signal: controller.signal,
+            cache: "no-store",
+          })
+            .then(function (response) {
+              window.clearTimeout(connectTimer);
+              if (response.status === 401) {
+                handleSessionExpired();
+                throw new Error("Session expired");
+              }
+              if (!response.ok || !response.body || typeof response.body.getReader !== "function") {
+                throw new Error("SSE unavailable");
+              }
+
+              sseIsLive = true;
+              metaSyncEl.textContent = "Live";
+              sseBackoffMs = 2000;
+              stopFallbackPoll();
+
+              var reader = response.body.getReader();
+              var decoder = new TextDecoder();
+              var buffer = "";
+
+              function handleEventBlock(block) {
+                var eventName = "message";
+                var dataStr = "";
+                block.split("\n").forEach(function (line) {
+                  if (line.indexOf("event:") === 0) {
+                    eventName = line.slice(6).trim();
+                  } else if (line.indexOf("data:") === 0) {
+                    dataStr += line.slice(5).trim();
+                  }
+                });
+
+                if (eventName === "files_updated") {
+                  loadFiles();
+                } else if (eventName === "transfer_cancelled" && dataStr) {
+                  try {
+                    var parsed = JSON.parse(dataStr);
+                    Object.keys(activeDownloads).forEach(function (fileId) {
+                      var entry = activeDownloads[fileId];
+                      if (entry.transferId === parsed.transfer_id) {
+                        entry.cancelledByServer = true;
+                        entry.controller.abort();
+                      }
+                    });
+                  } catch (_) {}
+                }
+              }
+
+              function readLoop() {
+                return reader.read().then(function (result) {
+                  if (result.done) return;
+                  buffer += decoder.decode(result.value, { stream: true });
+                  var parts = buffer.split("\n\n");
+                  buffer = parts.pop() || "";
+                  parts.forEach(handleEventBlock);
+                  return readLoop();
+                });
+              }
+
+              return readLoop();
+            })
+            .catch(function (err) {
+              window.clearTimeout(connectTimer);
+              sseIsLive = false;
+              if (err && err.name === "AbortError") return;
+              if (!sessionToken) return;
+              metaSyncEl.textContent = "Offline";
+              startFallbackPoll();
+              var delay = sseBackoffMs;
+              sseBackoffMs = Math.min(sseBackoffMs * 1.5, 10000);
+              sseReconnectTimer = window.setTimeout(connectSse, delay);
+            });
+        }
+
+        function reportProgress(transferId, bytesReceived, status, errorMsg) {
+          if (!sessionToken || !transferId) return;
+          var body = { bytesReceived: bytesReceived };
+          if (status) body.status = status;
+          if (errorMsg) body.error = errorMsg;
+
+          fetch("/api/transfers/" + encodeURIComponent(transferId) + "/progress", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + sessionToken,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+          }).catch(function () {});
+        }
+
+        function cancelOnServer(transferId) {
+          if (!sessionToken || !transferId) return;
+          fetch("/api/transfers/" + encodeURIComponent(transferId) + "/cancel", {
+            method: "POST",
+            headers: { Authorization: "Bearer " + sessionToken },
+          }).catch(function () {});
+        }
+
+        function downloadFile(file, actionBtn, progressWrap, progressBar, leftMeta, rightMeta) {
+          if (!sessionToken) return;
+
+          if (activeDownloads[file.id]) {
+            var existing = activeDownloads[file.id];
+            cancelOnServer(existing.transferId);
+            existing.controller.abort();
+            return;
+          }
+
+          var controller = new AbortController();
+          var downloadState = {
+            controller: controller,
+            transferId: null,
+            cancelledByServer: false,
+            received: 0,
+          };
+          activeDownloads[file.id] = downloadState;
+
+          actionBtn.textContent = "Cancel";
+          progressWrap.hidden = false;
+          progressBar.style.width = "0%";
+          leftMeta.className = "";
+          leftMeta.textContent = "Starting download…";
+          rightMeta.textContent = "";
+
+          var startedAt = Date.now();
+          var lastDomUpdate = 0;
+
+          fetch("/api/files/" + encodeURIComponent(file.id) + "/download", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + sessionToken },
+            signal: controller.signal,
+          })
+            .then(function (response) {
+              if (response.status === 401) {
+                handleSessionExpired();
+                throw new Error("Session expired.");
+              }
+              if (!response.ok) {
+                return response
+                  .json()
+                  .catch(function () {
+                    return {};
+                  })
+                  .then(function (body) {
+                    throw new Error(body.error || "Download failed (" + response.status + ").");
+                  });
+              }
+
+              downloadState.transferId = response.headers.get("X-Transfer-Id");
+              var headerLen = Number(response.headers.get("Content-Length"));
+              var totalBytes = headerLen > 0 ? headerLen : file.sizeBytes;
+
+              if (!response.body || typeof response.body.getReader !== "function") {
+                leftMeta.textContent = "Downloading…";
+                return response.blob().then(function (blob) {
+                  downloadState.received = blob.size;
+                  return { blob: blob, received: blob.size, total: totalBytes };
+                });
+              }
+
+              var reader = response.body.getReader();
+              var chunks = [];
+              var received = 0;
+
+              function pump() {
+                return reader.read().then(function (result) {
+                  if (result.done) {
+                    return {
+                      blob: new Blob(chunks, { type: "application/octet-stream" }),
+                      received: received,
+                      total: totalBytes,
+                    };
+                  }
+
+                  chunks.push(result.value);
+                  received += result.value.byteLength;
+                  downloadState.received = received;
+
+                  var now = Date.now();
+                  if (now - lastDomUpdate >= DOM_THROTTLE_MS || received >= totalBytes) {
+                    lastDomUpdate = now;
+                    var elapsedSec = Math.max((now - startedAt) / 1000, 0.05);
+                    var speed = received / elapsedSec;
+                    var pct = totalBytes > 0 ? Math.min(100, Math.round((received / totalBytes) * 100)) : 0;
+                    progressBar.style.width = pct + "%";
+                    leftMeta.textContent = pct + "% · " + formatBytes(received) + " / " + formatBytes(totalBytes);
+                    rightMeta.textContent = formatSpeed(speed);
+                  }
+
+                  return pump();
+                });
+              }
+
+              return pump();
+            })
+            .then(function (result) {
+              var blobUrl = URL.createObjectURL(result.blob);
+              var link = document.createElement("a");
+              link.href = blobUrl;
+              link.download = file.filename || "download";
+              link.style.display = "none";
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              window.setTimeout(function () {
+                URL.revokeObjectURL(blobUrl);
+              }, 1500);
+
+              progressBar.style.width = "100%";
+              leftMeta.className = "file-status-ok";
+              leftMeta.textContent = "Completed (" + formatBytes(result.received) + ")";
+              rightMeta.textContent = "";
+              actionBtn.textContent = "Download";
+
+              if (downloadState.transferId) {
+                reportProgress(downloadState.transferId, result.received, "completed", null);
+              }
+            })
+            .catch(function (err) {
+              if (err && err.name === "AbortError") {
+                leftMeta.className = "file-status-err";
+                leftMeta.textContent = downloadState.cancelledByServer
+                  ? "Cancelled on Windows"
+                  : "Cancelled";
+                rightMeta.textContent = "";
+                if (downloadState.transferId && !downloadState.cancelledByServer) {
+                  reportProgress(downloadState.transferId, downloadState.received, "cancelled", "Cancelled on device.");
+                }
+              } else {
+                var msg = (err && err.message) || "Download failed";
+                leftMeta.className = "file-status-err";
+                leftMeta.textContent = msg;
+                rightMeta.textContent = "";
+                if (downloadState.transferId) {
+                  reportProgress(downloadState.transferId, downloadState.received, "failed", msg);
+                }
+              }
+              actionBtn.textContent = "Download";
+            })
+            .finally(function () {
+              delete activeDownloads[file.id];
+            });
+        }
+
+        function renderFiles(files) {
+          filesContainerEl.innerHTML = "";
+
+          if (!files || files.length === 0) {
+            var empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "No files shared yet. Select files in RustDrop on your Windows PC.";
+            filesContainerEl.appendChild(empty);
+            return;
+          }
+
+          var ul = document.createElement("ul");
+          ul.className = "file-list";
+
+          files.forEach(function (file) {
+            var li = document.createElement("li");
+            li.className = "file-item";
+
+            var top = document.createElement("div");
+            top.className = "file-top";
+
+            var info = document.createElement("div");
+            info.className = "file-info";
+
+            var nameEl = document.createElement("div");
+            nameEl.className = "file-name";
+            nameEl.textContent = file.filename;
+
+            var sizeEl = document.createElement("div");
+            sizeEl.className = "file-size";
+            var extLabel = file.extension ? file.extension.toUpperCase() + " · " : "";
+            sizeEl.textContent = extLabel + formatBytes(file.sizeBytes);
+
+            info.appendChild(nameEl);
+            info.appendChild(sizeEl);
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-primary btn-small";
+            btn.textContent = activeDownloads[file.id] ? "Cancel" : "Download";
+
+            top.appendChild(info);
+            top.appendChild(btn);
+
+            var progressWrap = document.createElement("div");
+            progressWrap.className = "progress-wrap";
+            progressWrap.hidden = true;
+
+            var track = document.createElement("div");
+            track.className = "progress-track";
+
+            var bar = document.createElement("div");
+            bar.className = "progress-bar";
+            track.appendChild(bar);
+
+            var meta = document.createElement("div");
+            meta.className = "progress-meta";
+
+            var leftMeta = document.createElement("span");
+            var rightMeta = document.createElement("span");
+            meta.appendChild(leftMeta);
+            meta.appendChild(rightMeta);
+
+            progressWrap.appendChild(track);
+            progressWrap.appendChild(meta);
+
+            btn.addEventListener("click", function () {
+              downloadFile(file, btn, progressWrap, bar, leftMeta, rightMeta);
+            });
+
+            li.appendChild(top);
+            li.appendChild(progressWrap);
+            ul.appendChild(li);
+          });
+
+          filesContainerEl.appendChild(ul);
+        }
+
+        function loadFiles() {
+          if (!sessionToken) return;
+
+          fetch("/api/files", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + sessionToken },
+          })
+            .then(function (response) {
+              if (response.status === 401) {
+                handleSessionExpired();
+                return null;
+              }
+              if (!response.ok) {
+                throw new Error("Could not load files.");
+              }
+              return response.json();
+            })
+            .then(function (data) {
+              if (!data) return;
+              renderFiles(data.files || []);
+            })
+            .catch(function () {
+              filesContainerEl.innerHTML = "";
+              var p = document.createElement("p");
+              p.className = "empty file-status-err";
+              p.textContent = "Unable to refresh file list. Check your Wi-Fi connection.";
+              filesContainerEl.appendChild(p);
+            });
+        }
+
+        function extractTokenFromInput(raw) {
+          var text = (raw || "").trim();
+          if (!text) return null;
+          var hashIdx = text.indexOf("#");
+          if (hashIdx !== -1) {
+            var params = new URLSearchParams(text.slice(hashIdx + 1));
+            var fromHash = params.get("token");
+            if (fromHash) return fromHash.trim();
+          }
+          return text;
+        }
+
+        function pairWithToken(token) {
+          if (!token) {
+            setStatus(
+              "err",
+              "Missing token",
+              "No pairing token found",
+              "Scan the QR code shown inside RustDrop or paste the Pairing URL below."
+            );
+            reconnectBarEl.hidden = false;
+            reconnectNowBtn.hidden = true;
+            repairBoxEl.hidden = false;
+            return;
+          }
+
+          var deviceId = getOrCreateDeviceId();
+          var deviceLabel = detectDeviceLabel();
+
+          fetch("/api/pair", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              token: token,
+              deviceId: deviceId,
+              deviceLabel: deviceLabel,
+            }),
+          })
+            .then(function (response) {
+              return response
+                .json()
+                .catch(function () {
+                  return {};
+                })
+                .then(function (data) {
+                  return { ok: response.ok, status: response.status, data: data };
+                });
+            })
+            .then(function (result) {
+              if (!result.ok) {
+                var detail =
+                  (result.data && result.data.error) ||
+                  "The pairing token is invalid or has expired. Scan the current QR code on RustDrop.";
+                var pill = result.status === 403 ? "Revoked" : result.status === 401 ? "Invalid token" : "Pairing failed";
+                setStatus(
+                  "err",
+                  pill,
+                  result.status === 403 ? "Device access revoked" : "Could not pair device",
+                  detail
+                );
+                reconnectBarEl.hidden = false;
+                reconnectNowBtn.hidden = true;
+                repairBoxEl.hidden = false;
+                return;
+              }
+
+              missedHeartbeats = 0;
+              sessionToken = result.data.sessionToken;
+              heartbeatMs = Number(result.data.heartbeatIntervalMs) || 5000;
+              metaDeviceEl.textContent = result.data.deviceLabel || deviceLabel;
+              metaHeartbeatEl.textContent = "Active";
+              metaEl.hidden = false;
+              reconnectBarEl.hidden = true;
+              repairBoxEl.hidden = true;
+              repairInputEl.value = "";
+              filesSectionEl.hidden = false;
+              uploadSectionEl.hidden = false;
+
+              setStatus(
+                "ok",
+                "Connected",
+                "Connected to RustDrop",
+                "New files added on Windows appear automatically below."
+              );
+
+              loadFiles();
+              checkUploadConfig();
+              stopTimers();
+              connectSse();
+              requestWakeLock();
+              heartbeatTimer = window.setInterval(sendHeartbeat, heartbeatMs);
+            })
+            .catch(function () {
+              setStatus(
+                "err",
+                "Unreachable",
+                "Cannot reach RustDrop",
+                "Make sure your phone is connected to RustDrop's Wi-Fi Direct network and tap Reconnect Now."
+              );
+              reconnectBarEl.hidden = false;
+            });
+        }
+
+        function startPairing() {
+          var token = readTokenFromFragment();
+          clearFragmentFromAddressBar();
+          pairWithToken(token);
+        }
+
+        function generateHexId64() {
+          var bytes = new Uint8Array(32);
+          if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+            window.crypto.getRandomValues(bytes);
+          } else {
+            for (var i = 0; i < 32; i++) bytes[i] = Math.floor(Math.random() * 256);
+          }
+          var out = "";
+          for (var j = 0; j < bytes.length; j++) {
+            out += bytes[j].toString(16).padStart(2, "0");
+          }
+          return out;
+        }
+
+        function formatEta(seconds) {
+          if (!Number.isFinite(seconds) || seconds <= 0) return "";
+          if (seconds < 60) return Math.ceil(seconds) + "s left";
+          var mins = Math.floor(seconds / 60);
+          var rem = Math.ceil(seconds % 60);
+          return mins + "m " + rem + "s left";
+        }
+
+        function checkUploadConfig() {
+          if (!sessionToken) return;
+          fetch("/api/uploads/config", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + sessionToken },
+          })
+            .then(function (r) {
+              return r.ok ? r.json() : null;
+            })
+            .then(function (data) {
+              if (!data) return;
+              uploadNoteEl.textContent = data.enabled
+                ? "Ready — streams directly to your Windows folder"
+                : "Choose a destination folder in RustDrop on Windows first";
+            })
+            .catch(function () {});
+        }
+
+        function renderUploadQueue() {
+          uploadQueueEl.innerHTML = "";
+          var pendingCount = uploadQueue.filter(function (i) {
+            return i.status === "queued";
+          }).length;
+          uploadStartBtn.disabled = pendingCount === 0;
+          uploadClearBtn.disabled = uploadQueue.length === 0;
+
+          if (uploadQueue.length === 0) {
+            var empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "No files selected yet. Tap Choose Files to add photos, videos, PDFs, or any file.";
+            uploadQueueEl.appendChild(empty);
+            return;
+          }
+
+          var ul = document.createElement("ul");
+          ul.className = "file-list";
+
+          uploadQueue.forEach(function (item) {
+            var li = document.createElement("li");
+            li.className = "file-item";
+
+            var top = document.createElement("div");
+            top.className = "file-top";
+
+            var info = document.createElement("div");
+            info.className = "file-info";
+
+            var nameEl = document.createElement("div");
+            nameEl.className = "file-name";
+            nameEl.textContent = item.file.name;
+
+            var sizeEl = document.createElement("div");
+            sizeEl.className = "file-size";
+            sizeEl.textContent = formatBytes(item.file.size);
+
+            info.appendChild(nameEl);
+            info.appendChild(sizeEl);
+
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-small";
+            if (item.status === "uploading") {
+              btn.textContent = "Cancel";
+              btn.addEventListener("click", function () {
+                cancelUploadItem(item);
+              });
+            } else if (item.status === "queued") {
+              btn.textContent = "Remove";
+              btn.addEventListener("click", function () {
+                uploadQueue = uploadQueue.filter(function (q) {
+                  return q.id !== item.id;
+                });
+                renderUploadQueue();
+              });
+            } else {
+              btn.textContent = item.status === "completed" ? "Sent" : "Retry";
+              btn.disabled = item.status === "completed";
+              if (item.status !== "completed") {
+                btn.addEventListener("click", function () {
+                  item.status = "queued";
+                  item.error = null;
+                  renderUploadQueue();
+                  startSingleUpload(item);
+                });
+              }
+            }
+
+            top.appendChild(info);
+            top.appendChild(btn);
+            li.appendChild(top);
+
+            if (item.status !== "queued") {
+              var wrap = document.createElement("div");
+              wrap.className = "progress-wrap";
+
+              var track = document.createElement("div");
+              track.className = "progress-track";
+              var bar = document.createElement("div");
+              bar.className = "progress-bar";
+              bar.style.width = item.percent + "%";
+              track.appendChild(bar);
+
+              var meta = document.createElement("div");
+              meta.className = "progress-meta";
+              var left = document.createElement("span");
+              var right = document.createElement("span");
+
+              if (item.status === "completed") {
+                left.className = "file-status-ok";
+                left.textContent = "Uploaded (" + formatBytes(item.file.size) + ")";
+              } else if (item.status === "cancelled") {
+                left.className = "file-status-err";
+                left.textContent = "Cancelled";
+              } else if (item.status === "failed") {
+                left.className = "file-status-err";
+                left.textContent = item.error || "Upload failed";
+              } else {
+                left.textContent =
+                  item.percent + "% · " + formatBytes(item.loaded) + " / " + formatBytes(item.file.size);
+                var etaText = formatEta(item.etaSec);
+                right.textContent = [formatSpeed(item.speed), etaText].filter(Boolean).join(" · ");
+              }
+
+              item._bar = bar;
+              item._left = left;
+              item._right = right;
+
+              meta.appendChild(left);
+              meta.appendChild(right);
+              wrap.appendChild(track);
+              wrap.appendChild(meta);
+              li.appendChild(wrap);
+            }
+
+            ul.appendChild(li);
+          });
+
+          uploadQueueEl.appendChild(ul);
+        }
+
+        function cancelUploadItem(item) {
+          var xhr = activeUploadXhrs[item.id];
+          if (sessionToken) {
+            fetch("/api/uploads/" + encodeURIComponent(item.id) + "/cancel", {
+              method: "POST",
+              headers: { Authorization: "Bearer " + sessionToken },
+            }).catch(function () {});
+          }
+          if (xhr) {
+            item.status = "cancelled";
+            xhr.abort();
+          }
+        }
+
+        function startSingleUpload(item) {
+          if (!sessionToken || item.status !== "queued") return;
+          item.status = "uploading";
+          item.percent = 0;
+          item.loaded = 0;
+          item.speed = 0;
+          item.etaSec = 0;
+          item.error = null;
+          renderUploadQueue();
+
+          var xhr = new XMLHttpRequest();
+          activeUploadXhrs[item.id] = xhr;
+          var startedAt = Date.now();
+          var lastUiAt = 0;
+
+          xhr.open("POST", "/api/uploads", true);
+          xhr.setRequestHeader("Authorization", "Bearer " + sessionToken);
+          xhr.setRequestHeader("X-File-Name", encodeURIComponent(item.file.name || "upload.bin"));
+          xhr.setRequestHeader("X-File-Size", String(item.file.size || 0));
+          xhr.setRequestHeader("X-Upload-Id", item.id);
+
+          xhr.upload.onprogress = function (event) {
+            if (!event.lengthComputable) return;
+            var now = Date.now();
+            if (now - lastUiAt < DOM_THROTTLE_MS && event.loaded < event.total) return;
+            lastUiAt = now;
+
+            item.loaded = event.loaded;
+            item.percent = event.total > 0 ? Math.min(100, Math.round((event.loaded / event.total) * 100)) : 0;
+            var elapsed = Math.max((now - startedAt) / 1000, 0.05);
+            item.speed = event.loaded / elapsed;
+            item.etaSec = item.speed > 0 ? (event.total - event.loaded) / item.speed : 0;
+
+            if (item._bar && item._left && item._right) {
+              item._bar.style.width = item.percent + "%";
+              item._left.textContent =
+                item.percent + "% · " + formatBytes(item.loaded) + " / " + formatBytes(event.total);
+              var etaText = formatEta(item.etaSec);
+              item._right.textContent = [formatSpeed(item.speed), etaText].filter(Boolean).join(" · ");
+            }
+          };
+
+          xhr.onload = function () {
+            delete activeUploadXhrs[item.id];
+            if (xhr.status === 401) {
+              handleSessionExpired();
+              return;
+            }
+            if (xhr.status >= 200 && xhr.status < 300) {
+              item.status = "completed";
+              item.percent = 100;
+              item.loaded = item.file.size;
+            } else {
+              item.status = "failed";
+              try {
+                var body = JSON.parse(xhr.responseText || "{}");
+                item.error = body.error || "Upload failed (" + xhr.status + ").";
+              } catch (_) {
+                item.error = "Upload failed (" + xhr.status + ").";
+              }
+            }
+            renderUploadQueue();
+          };
+
+          xhr.onerror = function () {
+            delete activeUploadXhrs[item.id];
+            item.status = "failed";
+            item.error = "Connection interrupted.";
+            renderUploadQueue();
+          };
+
+          xhr.onabort = function () {
+            delete activeUploadXhrs[item.id];
+            item.status = "cancelled";
+            renderUploadQueue();
+          };
+
+          xhr.send(item.file);
+        }
+
+        uploadInputEl.addEventListener("change", function () {
+          var selected = Array.prototype.slice.call(uploadInputEl.files || []);
+          selected.forEach(function (file) {
+            uploadQueue.push({
+              id: generateHexId64(),
+              file: file,
+              status: "queued",
+              percent: 0,
+              loaded: 0,
+              speed: 0,
+              etaSec: 0,
+              error: null,
+            });
+          });
+          uploadInputEl.value = "";
+          renderUploadQueue();
+        });
+
+        uploadStartBtn.addEventListener("click", function () {
+          checkUploadConfig();
+          uploadQueue.forEach(function (item) {
+            if (item.status === "queued") startSingleUpload(item);
+          });
+        });
+
+        uploadClearBtn.addEventListener("click", function () {
+          uploadQueue = uploadQueue.filter(function (item) {
+            return item.status === "uploading";
+          });
+          renderUploadQueue();
+        });
+
+        reconnectNowBtn.addEventListener("click", function () {
+          if (sessionToken) {
+            reconnectNowBtn.disabled = true;
+            sendHeartbeat();
+            loadFiles();
+            connectSse();
+            window.setTimeout(function () {
+              reconnectNowBtn.disabled = false;
+            }, 900);
+          } else {
+            repairBoxEl.hidden = false;
+          }
+        });
+
+        toggleRepairBtn.addEventListener("click", function () {
+          repairBoxEl.hidden = !repairBoxEl.hidden;
+          if (!repairBoxEl.hidden) {
+            repairInputEl.focus();
+          }
+        });
+
+        repairSubmitBtn.addEventListener("click", function () {
+          var tok = extractTokenFromInput(repairInputEl.value);
+          if (tok) pairWithToken(tok);
+        });
+
+        window.addEventListener("offline", function () {
+          if (sessionToken) markDisconnected("Network changed or disconnected.");
+        });
+        window.addEventListener("online", function () {
+          if (sessionToken) {
+            sendHeartbeat();
+          }
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && sessionToken) {
+            requestWakeLock();
+            sendHeartbeat();
+          }
+        });
+        window.addEventListener("beforeunload", stopTimers);
+        startPairing();
+      })();
+    </script>
+  </body>
+</html>

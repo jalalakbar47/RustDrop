@@ -1,0 +1,40 @@
+[package]
+name = "rustdrop"
+version = "0.1.0"
+description = "Offline-first local network file sharing"
+edition = "2021"
+
+[lib]
+name = "rustdrop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-notification = "2"
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "fs"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tokio-util = { version = "0.7", features = ["io", "rt"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+local-ip-address = "0.6"
+thiserror = "2"
+getrandom = "0.3"
+subtle = "2"
+rusqlite = { version = "0.35", features = ["bundled"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62", features = [
+    "Devices_WiFiDirect",
+    "Security_Credentials",
+    "Foundation",
+] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tokio = { version = "1", features = ["io-util"] }
+tower = { version = "0.5", features = ["util"] }
