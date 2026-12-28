@@ -1275,94 +1275,157 @@ body {
 .dev-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 20px 22px;
+  gap: 16px;
+  padding: 20px 22px 18px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #172554 100%);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  color: #f8fafc;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(99, 102, 241, 0.08) 0%,
+      rgba(139, 92, 246, 0.06) 50%,
+      rgba(236, 72, 153, 0.08) 100%
+    ),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid transparent;
+  background-clip: padding-box;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.dev-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--grad-brand);
 }
 
 .dev-card__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
 .dev-card__identity {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13px;
   min-width: 0;
+  flex: 1 1 300px;
 }
 
 .dev-card__icon {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #fbbf24;
+  background: var(--grad-brand);
+  color: #ffffff;
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
 }
 
 .dev-card__title {
   margin: 0;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #ffffff;
-  letter-spacing: -0.01em;
+  color: var(--text);
+  letter-spacing: -0.015em;
 }
 
 .dev-card__sub {
   margin: 3px 0 0;
-  font-size: 12.5px;
-  color: #cbd5e1;
-  font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 .dev-card__links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .dev-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   height: 34px;
   padding: 0 13px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
   text-decoration: none;
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+  box-shadow: var(--shadow-xs);
+  transition: background var(--transition), border-color var(--transition), transform var(--transition),
+    box-shadow var(--transition);
 }
 
 .dev-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.34);
   transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.dev-btn--github:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.dev-btn--linkedin {
+  color: #0284c7;
+  border-color: rgba(14, 165, 233, 0.28);
+  background: var(--sky-soft);
+}
+
+.dev-btn--linkedin:hover {
+  border-color: rgba(14, 165, 233, 0.55);
+}
+
+.dev-btn--mail {
+  color: var(--pink);
+  border-color: rgba(236, 72, 153, 0.28);
+  background: var(--pink-soft);
+}
+
+.dev-btn--mail:hover {
+  border-color: rgba(236, 72, 153, 0.55);
 }
 
 .dev-card__dedication {
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(99, 102, 241, 0.08) 0%,
+    rgba(236, 72, 153, 0.1) 50%,
+    rgba(139, 92, 246, 0.08) 100%
+  );
+  border: 1px solid rgba(236, 72, 153, 0.2);
   text-align: center;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #f1f5f9;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text);
   letter-spacing: 0.01em;
+}
+
+@media (max-width: 640px) {
+  .dev-card__links {
+    flex-wrap: wrap;
+    width: 100%;
+  }
 }
 
 /* ===== Rich In-App Notifications ===== */

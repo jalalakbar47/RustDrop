@@ -142,7 +142,7 @@ export function AboutPage({ onOpenConnect }: AboutPageProps) {
           </div>
           <div className="dev-card__links">
             <a
-              className="dev-btn"
+              className="dev-btn dev-btn--github"
               href="https://github.com/jalalakbar47"
               target="_blank"
               rel="noreferrer"
@@ -153,7 +153,7 @@ export function AboutPage({ onOpenConnect }: AboutPageProps) {
               GitHub
             </a>
             <a
-              className="dev-btn"
+              className="dev-btn dev-btn--linkedin"
               href="https://www.linkedin.com/in/jalalakbar47"
               target="_blank"
               rel="noreferrer"
@@ -163,7 +163,7 @@ export function AboutPage({ onOpenConnect }: AboutPageProps) {
               </svg>
               LinkedIn
             </a>
-            <a className="dev-btn" href="mailto:jalalakbarbjr@gmail.com">
+            <a className="dev-btn dev-btn--mail" href="mailto:jalalakbarbjr@gmail.com">
               <Mail size={14} />
               Contact
             </a>
