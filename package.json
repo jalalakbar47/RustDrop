@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Fast, offline-first Windows <-> Android file sharing over Wi-Fi Direct.",
+  "author": "Jalaluddin Khan <jalalakbarbjr@gmail.com> (https://github.com/jalalakbar47)",
   "license": "MIT",
   "keywords": ["tauri", "rust", "react", "wifi-direct", "file-sharing", "offline-first"],
   "type": "module",

@@ -188,3 +188,18 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and 
 ## 📄 License
 
 Licensed under the [MIT License](LICENSE).
+
+---
+
+## 👨‍💻 Developer
+
+**Designed & Built with ❤️ by Jalaluddin Khan**  
+`Software Developer · BS Computer Science · @jalalakbar47 · GPGC Khar Bajaur`
+
+<p>
+  <a href="https://github.com/jalalakbar47"><img src="https://img.shields.io/badge/GitHub-jalalakbar47-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
+  <a href="https://www.linkedin.com/in/jalalakbar47"><img src="https://img.shields.io/badge/LinkedIn-jalalakbar47-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
+  <a href="mailto:jalalakbarbjr@gmail.com"><img src="https://img.shields.io/badge/Email-jalalakbarbjr%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" /></a>
+</p>
+
+<p align="center"><strong>Dedicated To My ❤️ J/S — My Inspiration.</strong></p>
