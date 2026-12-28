@@ -154,3 +154,7 @@ export function openReceivedFile(filename: string): Promise<void> {
 export function revealReceivedFile(filename: string): Promise<void> {
   return invoke<void>("reveal_received_file", { filename });
 }
+
+export function openExternalUrl(url: string): Promise<void> {
+  return invoke<void>("open_external_url", { url });
+}

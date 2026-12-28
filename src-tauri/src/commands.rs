@@ -360,6 +360,25 @@ pub async fn reveal_received_file(
     Ok(())
 }
 
+/// Opens an allowlisted external link in the user's default Windows browser or mail app.
+#[tauri::command]
+pub fn open_external_url(url: String) -> Result<(), String> {
+    const ALLOWED_URLS: &[&str] = &[
+        "https://github.com/jalalakbar47",
+        "https://www.linkedin.com/in/jalalakbar47",
+        "mailto:jalalakbarbjr@gmail.com",
+    ];
+    let trimmed = url.trim();
+    if !ALLOWED_URLS.contains(&trimmed) {
+        return Err("External link is not allowed.".to_string());
+    }
+    std::process::Command::new("explorer.exe")
+        .arg(trimmed)
+        .spawn()
+        .map_err(|err| format!("Failed to open link: {err}"))?;
+    Ok(())
+}
+
 /// Returns the count of currently active incoming and outgoing transfers.
 #[tauri::command]
 pub async fn get_active_transfer_count(state: State<'_, AppState>) -> Result<usize, String> {

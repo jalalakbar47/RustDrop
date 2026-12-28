@@ -191,6 +191,7 @@ pub fn run() {
             commands::open_destination_folder,
             commands::open_received_file,
             commands::reveal_received_file,
+            commands::open_external_url,
             commands::get_active_transfer_count,
             commands::start_wifi_direct,
             commands::stop_wifi_direct,
